@@ -1,0 +1,73 @@
+﻿<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>HVAC Parts Inventory</h2>
+  <a routerLink="/parts/new" class="btn btn-primary">+ Add New Part</a>
+</div>
+
+<div class="row g-2 mb-3">
+  <div class="col-md-6">
+    <div class="input-group">
+      <input
+        type="text"
+        class="form-control"
+        placeholder="Search by part name, SKU, category, or manufacturer..."
+        [(ngModel)]="searchTerm"
+        (keyup.enter)="onSearch()"
+      />
+      <button class="btn btn-outline-secondary" type="button" (click)="onSearch()">Search</button>
+      <button class="btn btn-outline-secondary" type="button" (click)="clearSearch()">Reset</button>
+    </div>
+  </div>
+</div>
+
+@if (errorMessage()) {
+  <div class="alert alert-danger">{{ errorMessage() }}</div>
+}
+
+<div class="table-responsive">
+  <table class="table table-striped table-hover align-middle">
+    <thead class="table-dark">
+      <tr>
+        <th>ID</th>
+        <th>SKU</th>
+        <th>Part Name</th>
+        <th>Category</th>
+        <th>Manufacturer</th>
+        <th>Stock</th>
+        <th>Unit Price</th>
+        <th>Bin</th>
+        <th>Reorder</th>
+        <th class="text-end">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (part of parts(); track part.part_id) {
+        <tr>
+          <td>{{ part.part_id }}</td>
+          <td><code>{{ part.sku }}</code></td>
+          <td>{{ part.part_name }}</td>
+          <td>{{ part.category }}</td>
+          <td>{{ part.manufacturer }}</td>
+          <td>{{ part.quantity_in_stock }}</td>
+          <td>{{ part.unit_price | currency }}</td>
+          <td>{{ part.bin_location }}</td>
+          <td>
+            @if (part.needs_reorder === 1) {
+              <span class="badge bg-danger">Yes</span>
+            } @else {
+              <span class="badge bg-success">OK</span>
+            }
+          </td>
+          <td class="text-end text-nowrap">
+            <a [routerLink]="['/parts', part.part_id]" class="btn btn-sm btn-info text-white me-1">View</a>
+            <a [routerLink]="['/parts', part.part_id, 'edit']" class="btn btn-sm btn-warning me-1">Edit</a>
+            <button type="button" class="btn btn-sm btn-danger" (click)="deletePart(part)">Delete</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="10" class="text-center text-muted py-4">No HVAC parts found.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
